@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CV Builder – Project Report</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+  body { background: #f3f5f9; color: #1f2937; font-family: Georgia, "Times New Roman", serif; }
+  .sans { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f1724; color: #d6dbe4; }
+    .panel { background: #172236 !important; border-color: #2a3a55 !important; }
+    .muted { color: #9aa7bd !important; }
+    .ink { color: #9cc0f2 !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body class="leading-relaxed">
+
+<header class="bg-[#17365d] text-white px-6 py-14 sans">
+  <div class="max-w-5xl mx-auto">
+    <p class="text-blue-200 text-sm">Project report</p>
+    <h1 class="text-3xl sm:text-5xl font-bold mt-2">Professional CV Builder</h1>
+    <p class="mt-4 max-w-2xl text-blue-100 text-lg">A single-file web app where you type your details on the left and watch a formatted CV build on the right, ready to save as PDF. This report explains each part of the code.</p>
+  </div>
+</header>
+
+<div class="max-w-5xl mx-auto px-5 py-10 lg:flex lg:gap-10">
+
+  <nav class="sans lg:w-56 lg:shrink-0 mb-8 lg:mb-0">
+    <div class="lg:sticky lg:top-6 panel bg-white border border-slate-200 rounded-lg p-4 text-sm">
+      <p class="font-bold ink text-[#17365d] mb-2">Contents</p>
+      <ul class="space-y-1.5">
+        <li><a class="hover:underline" href="#overview">1. Overview</a></li>
+        <li><a class="hover:underline" href="#structure">2. File structure</a></li>
+        <li><a class="hover:underline" href="#html">3. HTML layout</a></li>
+        <li><a class="hover:underline" href="#form">4. The input form</a></li>
+        <li><a class="hover:underline" href="#preview">5. The CV preview</a></li>
+        <li><a class="hover:underline" href="#css">6. CSS styling</a></li>
+        <li><a class="hover:underline" href="#js">7. JavaScript logic</a></li>
+        <li><a class="hover:underline" href="#skills">8. Skills badges</a></li>
+        <li><a class="hover:underline" href="#print">9. Print / PDF</a></li>
+        <li><a class="hover:underline" href="#responsive">10. Responsive design</a></li>
+        <li><a class="hover:underline" href="#limits">11. Limits and improvements</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="flex-1 min-w-0 space-y-10">
+
+    <section id="overview">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">1. Overview</h2>
+      <p>The project is a <strong>CV (résumé) generator</strong>. The user fills in a form with their name, job title, contact details, profile, experience, education, skills and certifications. Pressing <em>Update CV</em> copies that text into a styled CV on the page. Pressing <em>Save / Print PDF</em> opens the browser print dialog, where the CV can be saved as a PDF.</p>
+      <div class="grid sm:grid-cols-3 gap-3 mt-5 sans text-sm">
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="font-bold">Goal</p><p class="muted text-slate-600 mt-1">Let anyone produce a clean CV without design or Word skills.</p></div>
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="font-bold">Technology</p><p class="muted text-slate-600 mt-1">HTML, CSS and plain JavaScript. No libraries, no server.</p></div>
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="font-bold">Output</p><p class="muted text-slate-600 mt-1">A live preview and a PDF through the browser's print function.</p></div>
+      </div>
+    </section>
+
+    <section id="structure">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">2. File structure</h2>
+      <p>Everything lives in one <code class="bg-slate-200 dark:bg-slate-700 px-1 rounded">.html</code> file, in three blocks:</p>
+      <div class="overflow-x-auto mt-4">
+        <table class="sans w-full text-sm panel bg-white border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 dark:bg-slate-800 text-left"><tr><th class="p-3">Block</th><th class="p-3">Tag</th><th class="p-3">Job</th></tr></thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+            <tr><td class="p-3 font-semibold">Structure</td><td class="p-3"><code>&lt;body&gt;</code></td><td class="p-3">Header, form and CV preview elements.</td></tr>
+            <tr><td class="p-3 font-semibold">Style</td><td class="p-3"><code>&lt;style&gt;</code></td><td class="p-3">Colours, layout, CV design, mobile and print rules.</td></tr>
+            <tr><td class="p-3 font-semibold">Behaviour</td><td class="p-3"><code>&lt;script&gt;</code></td><td class="p-3">The <code>updateCV()</code> function that fills the preview.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="html">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">3. HTML layout</h2>
+      <p>The page has a dark-blue <code>&lt;header&gt;</code> with the title, then one <code>.container</code> holding two boxes side by side: <code>.form-box</code> (input) and <code>.cv-box</code> (output). The <code>lang="en"</code> attribute and the <code>viewport</code> meta tag help accessibility and mobile display.</p>
+    </section>
+
+    <section id="form">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">4. The input form</h2>
+      <p>Each field has a <code>label</code> and an input with a unique <code>id</code>. The id is the link between form and preview, because JavaScript finds each field by it.</p>
+      <div class="overflow-x-auto mt-4">
+        <table class="sans w-full text-sm panel bg-white border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 dark:bg-slate-800 text-left"><tr><th class="p-3">Field</th><th class="p-3">Input id</th><th class="p-3">Type</th><th class="p-3">Shown in preview as</th></tr></thead>
+          <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+            <tr><td class="p-3">Full Name</td><td class="p-3"><code>name</code></td><td class="p-3">text</td><td class="p-3"><code>cvName</code></td></tr>
+            <tr><td class="p-3">Job Title</td><td class="p-3"><code>job</code></td><td class="p-3">text</td><td class="p-3"><code>cvJob</code></td></tr>
+            <tr><td class="p-3">Email</td><td class="p-3"><code>email</code></td><td class="p-3">email</td><td class="p-3"><code>cvEmail</code></td></tr>
+            <tr><td class="p-3">Phone</td><td class="p-3"><code>phone</code></td><td class="p-3">text</td><td class="p-3"><code>cvPhone</code></td></tr>
+            <tr><td class="p-3">Location</td><td class="p-3"><code>location</code></td><td class="p-3">text</td><td class="p-3"><code>cvLocation</code></td></tr>
+            <tr><td class="p-3">Professional Profile</td><td class="p-3"><code>profile</code></td><td class="p-3">textarea</td><td class="p-3"><code>cvProfile</code></td></tr>
+            <tr><td class="p-3">Work Experience</td><td class="p-3"><code>experience</code></td><td class="p-3">textarea</td><td class="p-3"><code>cvExperience</code></td></tr>
+            <tr><td class="p-3">Education</td><td class="p-3"><code>education</code></td><td class="p-3">textarea</td><td class="p-3"><code>cvEducation</code></td></tr>
+            <tr><td class="p-3">Skills</td><td class="p-3"><code>skills</code></td><td class="p-3">textarea</td><td class="p-3"><code>cvSkills</code></td></tr>
+            <tr><td class="p-3">Certifications</td><td class="p-3"><code>certifications</code></td><td class="p-3">textarea</td><td class="p-3"><code>cvCertifications</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4">The <em>placeholder</em> text gives an example of the format to type. Two buttons sit at the bottom: <strong>Update CV</strong> (calls <code>updateCV()</code>) and <strong>Save / Print PDF</strong> (calls <code>window.print()</code>).</p>
+    </section>
+
+    <section id="preview">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">5. The CV preview</h2>
+      <p>The preview is a <code>div#cv</code> with a header and five sections. Each element that changes has its own id. Before the user types anything, it shows placeholder text such as "Your Name".</p>
+      <ul class="list-disc pl-6 mt-3 space-y-1">
+        <li><strong>cv-header</strong>: name, job title and a contact line (email | phone | location) with a thick blue bottom border.</li>
+        <li><strong>Professional Profile, Work Experience, Education, Certifications</strong>: a heading plus a paragraph <code>&lt;p&gt;</code>.</li>
+        <li><strong>Skills</strong>: a <code>div</code> that receives one badge per skill.</li>
+      </ul>
+    </section>
+
+    <section id="css">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">6. CSS styling</h2>
+      <div class="space-y-3">
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="sans font-bold">Global reset</p><p class="muted text-slate-600">The <code>box-sizing: border-box</code> rule makes padding count inside an element's width, so boxes never overflow.</p></div>
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="sans font-bold">Colour theme</p><p class="muted text-slate-600">One navy blue, <code>#17365d</code>, is used for the header, headings, borders and skill badges. A light grey page background makes the white boxes stand out.</p></div>
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="sans font-bold">Two-column grid</p><p class="muted text-slate-600"><code>.container</code> uses <code>display: grid</code> with <code>1fr 1fr</code>, giving form and preview equal width and a 25px gap. Its max width of 1200px keeps it readable on wide screens.</p></div>
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="sans font-bold">Form controls</p><p class="muted text-slate-600">Inputs are full width with padding, a light border and rounded corners. Textareas can be resized vertically only. Buttons dim slightly on hover.</p></div>
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="sans font-bold">CV design</p><p class="muted text-slate-600">A large bold name, a grey job title, uppercase section headings with thin underlines, and <code>line-height: 1.6</code> for readable paragraphs. <code>white-space: pre-line</code> keeps the line breaks the user typed.</p></div>
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4"><p class="sans font-bold">Skill badges</p><p class="muted text-slate-600">The <code>.skills</code> container is a wrapping flexbox. Each <code>.skill</code> is a small navy pill with white text.</p></div>
+      </div>
+    </section>
+
+    <section id="js">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">7. JavaScript logic</h2>
+      <p>The whole behaviour is one function, <code>updateCV()</code>. It reads the value of each form field and writes it into the matching preview element.</p>
+      <pre class="mt-4 overflow-x-auto rounded-lg bg-slate-900 text-slate-100 text-sm p-4"><code>document.getElementById("cvName").innerText =
+    document.getElementById("name").value || "Your Name";</code></pre>
+      <ol class="list-decimal pl-6 mt-4 space-y-1.5">
+        <li><code>getElementById("name").value</code> reads what the user typed.</li>
+        <li>The <code>||</code> operator supplies a default when the field is empty, so the preview never goes blank.</li>
+        <li><code>innerText</code> writes the text into the preview. It treats the input as plain text, so typed HTML tags are not executed.</li>
+        <li>The same pattern repeats for name, job, email, phone, location, profile, experience, education and certifications.</li>
+      </ol>
+    </section>
+
+    <section id="skills">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">8. Skills badges</h2>
+      <p>Skills need extra logic because they become separate badges rather than one paragraph.</p>
+      <pre class="mt-4 overflow-x-auto rounded-lg bg-slate-900 text-slate-100 text-sm p-4"><code>skillsText.split(",")
+  .map(skill =&gt; skill.trim())
+  .filter(skill =&gt; skill !== "");</code></pre>
+      <ul class="list-disc pl-6 mt-4 space-y-1">
+        <li><strong>split(",")</strong> turns "HTML, CSS" into a list at each comma.</li>
+        <li><strong>map(trim)</strong> removes extra spaces around each skill.</li>
+        <li><strong>filter</strong> drops empty entries, such as from a trailing comma.</li>
+        <li>The container is then cleared with <code>innerHTML = ""</code> and a <code>&lt;span class="skill"&gt;</code> is created and appended for each skill. If the list is empty, a "Your Skills" placeholder is shown.</li>
+      </ul>
+    </section>
+
+    <section id="print">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">9. Print / PDF</h2>
+      <p>The green button calls <code>window.print()</code>. The <code>@media print</code> block then hides everything except the CV: the header, the form, the "CV Preview" title and the buttons. It also removes the shadow and border, switches to a white background and lets the CV fill the page. In the print dialog the user picks <em>Save as PDF</em> as the destination.</p>
+    </section>
+
+    <section id="responsive">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">10. Responsive design</h2>
+      <p>A rule under <code>@media (max-width: 800px)</code> changes the grid to a single column, so on phones and small tablets the form sits above the preview. The viewport meta tag makes the page scale correctly on mobile screens.</p>
+    </section>
+
+    <section id="limits">
+      <h2 class="sans text-2xl font-bold ink text-[#17365d] mb-3">11. Limits and improvements</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4">
+          <p class="sans font-bold mb-2">Current limits</p>
+          <ul class="list-disc pl-5 space-y-1 text-sm">
+            <li>The preview only updates when the button is pressed.</li>
+            <li>Experience is one block of text, not structured entries.</li>
+            <li>Data is lost when the page is refreshed.</li>
+            <li>Only one design is available.</li>
+          </ul>
+        </div>
+        <div class="panel bg-white border border-slate-200 rounded-lg p-4">
+          <p class="sans font-bold mb-2">Possible improvements</p>
+          <ul class="list-disc pl-5 space-y-1 text-sm">
+            <li>Update live with an <code>input</code> event listener.</li>
+            <li>Save drafts with <code>localStorage</code>.</li>
+            <li>Add several templates and a colour picker.</li>
+            <li>Add a profile photo upload.</li>
+            <li>Allow adding separate job entries.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel bg-[#17365d] text-white rounded-lg p-6 sans">
+      <h2 class="text-xl font-bold">Summary</h2>
+      <p class="mt-2 text-blue-100">HTML defines the form and the CV, CSS gives it a consistent navy design with responsive and print layouts, and one JavaScript function connects the two. The result is a lightweight tool that needs no installation and works in any modern browser.</p>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
